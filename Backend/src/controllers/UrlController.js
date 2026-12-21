@@ -1,3 +1,4 @@
+import { getAuth } from "@clerk/express";
 import Monitor from "../models/Monitor.js";
 import User from "../models/User.js";
 import { PLAN_LIMITS } from "../libs/planLimits.js";
@@ -18,7 +19,7 @@ export const getUrl = async (req, res) => {
 // Getting all URLs of that user
 export const getUrls = async (req, res) => {
   try {
-    const clerkId = req.auth.userId;
+    const clerkId = getAuth(req).userId;
     const userId = await User.findOne({ clerkId: clerkId });
     if (!userId) {
       return res
@@ -93,7 +94,7 @@ export const deleteUrl = async (req, res) => {
 // Subscription based features
 export const getMonitorUsage = async (req, res) => {
   try {
-    const clerkId = req.auth.userId;
+    const clerkId = getAuth(req).userId;
     const user = await User.findOne({ clerkId: clerkId });
     const monitorCount = await Monitor.countDocuments({ user: user._id });
     const totalAllowed = PLAN_LIMITS[user.plan]?.maxMonitors;
