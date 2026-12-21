@@ -1,9 +1,9 @@
-import { clerkClient } from "@clerk/clerk-sdk-node";
+import { clerkClient, getAuth } from "@clerk/express";
 import { getOrCreateUser } from "../libs/clerk.js";
 
 export const authUser = async (req, res) => {
   try {
-    const userId = req.auth.userId;
+    const { userId } = getAuth(req);
     const clerkUser = await clerkClient.users.getUser(userId);
     const user = await getOrCreateUser(clerkUser); // Using Clerk to add user to DataBase
     return res.status(200).json({ user });
