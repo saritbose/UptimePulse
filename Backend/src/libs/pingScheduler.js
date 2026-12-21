@@ -11,7 +11,10 @@ export const startPingScheduler = () => {
       const elapsed = now - new Date(lastPing);
       if (elapsed >= monitor.interval) {
         try {
-          await axios.get(`http://localhost:3000/api/ping/${monitor._id}`);
+          const baseUrl =
+            process.env.BACKEND_URL ||
+            `http://localhost:${process.env.PORT || 3000}`;
+          await axios.get(`${baseUrl}/api/ping/${monitor._id}`);
           monitor.lastChecked = now;
           await monitor.save();
         } catch (err) {

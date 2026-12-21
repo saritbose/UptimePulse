@@ -133,8 +133,8 @@ const Dashboard = () => {
               }),
             };
           }
+          setStatusMap({ ...updatedStatus });
         }
-        setStatusMap(updatedStatus);
         await fetchUsage();
       } catch (error) {
         console.error("Failed to fetch or ping monitors", error);

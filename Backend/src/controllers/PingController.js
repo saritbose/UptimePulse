@@ -7,16 +7,24 @@ import { sendEmail } from "../libs/sendEmails.js";
 // Pinging a URL
 export const pingUrl = async (req, res) => {
   const { id } = req.params;
-  const monitor = await Monitor.findById(id);
+  let monitor;
+  try {
+    monitor = await Monitor.findById(id);
+  } catch (error) {
+    return res.status(400).json({ error: "Invalid monitor ID" });
+  }
   if (!monitor) {
     return res.status(404).json({ error: "Monitor not found" });
   }
+  const targetUrl = /^https?:\/\//i.test(monitor.url)
+    ? monitor.url
+    : `https://${monitor.url}`;
   try {
     const start = Date.now();
-    const response = await axios.get(monitor.url, {
+    const response = await axios.get(targetUrl, {
       headers: {
         "User-Agent": "UptimePulseBot/1.0",
-        Accept: "application/json",
+        Accept: "*/*",
       },
       timeout: 5000,
     });
@@ -41,7 +49,7 @@ export const pingUrl = async (req, res) => {
     });
     const user = await User.findById(monitor.user);
     if (user) {
-      await sendEmail(
+      sendEmail(
         user.email,
         `🚨 Your site is DOWN: ${monitor.url}`,
         `UptimePulse detected that your site ${
@@ -50,9 +58,11 @@ export const pingUrl = async (req, res) => {
           hour: "2-digit",
           minute: "2-digit",
         })}.`
-      );
+      ).catch(() => {});
     }
-    return res.status(405).json({ status: "down", error: error.message });
+    return res
+      .status(200)
+      .json({ status: "down", responseTime: 0, error: error.message });
   }
 };
 
