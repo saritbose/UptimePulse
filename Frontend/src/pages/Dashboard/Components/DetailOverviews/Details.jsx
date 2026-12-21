@@ -32,6 +32,7 @@ const Details = ({
         console.error("Url not fetched", error);
       }
     };
+    if (!id) return;
     fetchUrl();
   }, [id]);
 
